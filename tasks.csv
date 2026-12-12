@@ -1,0 +1,9 @@
+task_id,title,description,category,priority,due_date,status,created_at
+1,[Sample] Data Structures Lab Report,Complete linked list and stack implementation write-up with time complexity table.,Assignment,High,2026-12-14,Pending,2026-12-08
+2,[Sample] Calculus & Linear Algebra Revision,Review eigenvalues eigenvectors and matrix diagonalization practice problems.,Study,High,2026-12-13,Pending,2026-12-09
+3,[Sample] Python Capstone UI Polish,Verify responsive dashboard cards and test chart generation with sample tasks.,Project,Medium,2026-12-16,Completed,2026-12-06
+4,[Sample] Operating Systems Notes Summary,Summarize CPU scheduling algorithms (FCFS SJF Round Robin) into flashcards.,Study,Medium,2026-12-18,Pending,2026-12-10
+5,[Sample] Weekly Library Book Return,Return Engineering Mathematics textbook and borrow DBMS reference guide.,Personal,Low,2026-12-15,Completed,2026-12-07
+6,[Sample] Mini Web App Wireframe Design,Create clean sidebar layout and color palette mockup for college presentation.,Project,Medium,2026-12-19,Pending,2026-12-10
+7,[Sample] Engineering Physics Quiz Prep,Solve past 3 years numericals on wave optics and interference.,Assignment,High,2026-12-15,Pending,2026-12-11
+8,[Sample] Organize Study Desk & Timetable,Plan daily 2-hour coding practice block and declutter study notes.,Personal,Low,2026-12-20,Completed,2026-12-05

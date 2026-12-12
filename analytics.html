@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics &amp; Reports | Student Productivity Hub{% endblock %}
+{% block page_title %}Productivity Analytics &amp; Reports{% endblock %}
+
+{% block content %}
+<!-- Analytics Summary Strip -->
+<section class="analytics-summary-grid">
+    <article class="stat-pill-card">
+        <span class="stat-pill-label">Completion Rate</span>
+        <strong class="stat-pill-value">{{ summary.completion_percentage }}%</strong>
+        <span class="stat-pill-note">{{ summary.completed_tasks }} completed / {{ summary.total_tasks }} total</span>
+    </article>
+
+    <article class="stat-pill-card">
+        <span class="stat-pill-label">Pending Workload</span>
+        <strong class="stat-pill-value">{{ summary.pending_tasks }}</strong>
+        <span class="stat-pill-note">{{ summary.high_priority_pending }} high-priority pending</span>
+    </article>
+
+    <article class="stat-pill-card">
+        <span class="stat-pill-label">Upcoming Deadlines</span>
+        <strong class="stat-pill-value">{{ summary.upcoming_count }}</strong>
+        <span class="stat-pill-note">{{ summary.overdue_tasks }} overdue</span>
+    </article>
+
+    <article class="stat-pill-card">
+        <span class="stat-pill-label">Data Engine</span>
+        <strong class="stat-pill-value">Pandas + CSV</strong>
+        <span class="stat-pill-note">Live charts via Matplotlib</span>
+    </article>
+</section>
+
+<!-- Matplotlib Charts Grid -->
+<section class="dashboard-grid-2">
+    <article class="panel chart-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Completed vs Pending Tasks</h3>
+                <p>Pie / Donut breakdown generated from live CSV records</p>
+            </div>
+        </div>
+        <div class="chart-frame">
+            <img
+                src="{{ url_for('static', filename=charts.status_pie) }}?v={{ chart_version }}"
+                alt="Pie chart for completed versus pending tasks"
+                class="chart-img"
+            />
+        </div>
+    </article>
+
+    <article class="panel chart-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Category-Wise Tasks</h3>
+                <p>Comparison of Completed vs Pending across Study, Assignment, Personal &amp; Project</p>
+            </div>
+        </div>
+        <div class="chart-frame">
+            <img
+                src="{{ url_for('static', filename=charts.category_bar) }}?v={{ chart_version }}"
+                alt="Bar chart for category-wise tasks"
+                class="chart-img"
+            />
+        </div>
+    </article>
+</section>
+
+<section class="panel chart-panel">
+    <div class="panel-header">
+        <div>
+            <h3>Productivity Overview Report</h3>
+            <p>Priority workload distribution and category completion efficiency</p>
+        </div>
+        <a href="{{ url_for('tasks_page') }}" class="btn btn-secondary btn-sm">Update Tasks</a>
+    </div>
+    <div class="chart-frame chart-frame-wide">
+        <img
+            src="{{ url_for('static', filename=charts.productivity_overview) }}?v={{ chart_version }}"
+            alt="Productivity overview chart"
+            class="chart-img"
+        />
+    </div>
+</section>
+
+<!-- Detailed Pandas Data Breakdown Tables -->
+<section class="dashboard-grid-2">
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Category-Wise Productivity</h3>
+                <p>Computed dynamically using Pandas DataFrame filtering</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="task-table compact-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total</th>
+                        <th>Completed</th>
+                        <th>Pending</th>
+                        <th>Completion Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in summary.category_breakdown %}
+                        <tr>
+                            <td><span class="badge badge-category-{{ row.category|lower }}">{{ row.category }}</span></td>
+                            <td><strong>{{ row.total }}</strong></td>
+                            <td>{{ row.completed }}</td>
+                            <td>{{ row.pending }}</td>
+                            <td>
+                                <div class="rate-cell">
+                                    <div class="mini-progress">
+                                        <div class="mini-progress-fill" style="width: {{ row.completion_rate }}%;"></div>
+                                    </div>
+                                    <span>{{ row.completion_rate }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Priority-Wise Distribution</h3>
+                <p>Focus attention on high-impact academic tasks</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="task-table compact-table">
+                <thead>
+                    <tr>
+                        <th>Priority Level</th>
+                        <th>Total Tasks</th>
+                        <th>Completed</th>
+                        <th>Pending</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in summary.priority_breakdown %}
+                        <tr>
+                            <td><span class="badge badge-priority-{{ row.priority|lower }}">{{ row.priority }}</span></td>
+                            <td><strong>{{ row.total }}</strong></td>
+                            <td>{{ row.completed }}</td>
+                            <td>{{ row.pending }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel-subblock">
+            <h4>Upcoming Deadlines (Next 7 Days &amp; Overdue)</h4>
+            {% if summary.upcoming_deadlines %}
+                <ul class="deadline-list compact-deadlines">
+                    {% for item in summary.upcoming_deadlines %}
+                        <li class="deadline-item">
+                            <div class="deadline-info">
+                                <span class="deadline-title">#{{ item.task_id }} {{ item.title }}</span>
+                                <span class="muted-date">{{ item.category }} &bull; {{ item.due_date }}</span>
+                            </div>
+                            <span class="urgency-pill urgency-{{ item.urgency_class }}">{{ item.due_badge }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted-text">No upcoming deadlines within 7 days.</p>
+            {% endif %}
+        </div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Student Productivity Hub{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Hero Welcome Banner -->
+<section class="hero-banner">
+    <div class="hero-copy">
+        <span class="hero-pill">Academic Term Tracker</span>
+        <h2>Welcome back, Scholar! Stay on top of your goals.</h2>
+        <p>
+            Today is <strong>{{ today_display }}</strong>. You have
+            <strong>{{ summary.pending_tasks }}</strong> pending task{{ '' if summary.pending_tasks == 1 else 's' }}
+            {% if summary.high_priority_pending > 0 %}
+                including <strong>{{ summary.high_priority_pending }}</strong> high-priority item{{ '' if summary.high_priority_pending == 1 else 's' }}.
+            {% else %}
+                and zero pending high-priority items!
+            {% endif %}
+        </p>
+        <div class="hero-actions">
+            <button type="button" class="btn btn-light" data-open-modal="addTaskModal">
+                + Add Study Task
+            </button>
+            <a href="{{ url_for('tasks_page') }}" class="btn btn-outline-light">
+                Manage All Tasks
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-progress-card">
+        <div class="hero-progress-header">
+            <span>Overall Completion</span>
+            <strong>{{ summary.completion_percentage }}%</strong>
+        </div>
+        <div class="progress-track progress-track-light">
+            <div class="progress-fill progress-fill-light" style="width: {{ summary.completion_percentage }}%;"></div>
+        </div>
+        <div class="hero-progress-meta">
+            <span>{{ summary.completed_tasks }} of {{ summary.total_tasks }} tasks completed</span>
+            {% if summary.overdue_tasks > 0 %}
+                <span class="overdue-pill">{{ summary.overdue_tasks }} overdue</span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- 6 Summary KPI Cards -->
+<section class="kpi-grid" aria-label="Productivity Summary Cards">
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" />
+            </svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Total Tasks</span>
+            <strong class="kpi-value">{{ summary.total_tasks }}</strong>
+            <span class="kpi-sub">All recorded items</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Completed Tasks</span>
+            <strong class="kpi-value">{{ summary.completed_tasks }}</strong>
+            <span class="kpi-sub">Finished goals</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Pending Tasks</span>
+            <strong class="kpi-value">{{ summary.pending_tasks }}</strong>
+            <span class="kpi-sub">In progress</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">High Priority Tasks</span>
+            <strong class="kpi-value">{{ summary.high_priority_tasks }}</strong>
+            <span class="kpi-sub">{{ summary.high_priority_pending }} still pending</span>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Completion %</span>
+            <strong class="kpi-value">{{ summary.completion_percentage }}%</strong>
+            <div class="mini-progress">
+                <div class="mini-progress-fill" style="width: {{ summary.completion_percentage }}%;"></div>
+            </div>
+        </div>
+    </article>
+
+    <article class="kpi-card">
+        <div class="kpi-icon kpi-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">Upcoming Deadlines</span>
+            <strong class="kpi-value">{{ summary.upcoming_count }}</strong>
+            <span class="kpi-sub">Due within 7 days</span>
+        </div>
+    </article>
+</section>
+
+<!-- Charts Row -->
+<section class="dashboard-grid-2">
+    <article class="panel chart-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Productivity Overview</h3>
+                <p>Live Priority Load &amp; Category Completion Rate (Matplotlib)</p>
+            </div>
+            <a href="{{ url_for('analytics_page') }}" class="text-link">Full Report &rarr;</a>
+        </div>
+        <div class="chart-frame">
+            <img
+                src="{{ url_for('static', filename=charts.productivity_overview) }}?v={{ chart_version }}"
+                alt="Productivity Overview Chart showing workload by priority and completion rate by category"
+                class="chart-img"
+            />
+        </div>
+    </article>
+
+    <article class="panel chart-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Completion Split</h3>
+                <p>Completed vs Pending Tasks</p>
+            </div>
+            <span class="badge badge-indigo">{{ summary.total_tasks }} Total</span>
+        </div>
+        <div class="chart-frame">
+            <img
+                src="{{ url_for('static', filename=charts.status_pie) }}?v={{ chart_version }}"
+                alt="Pie chart showing Completed vs Pending tasks"
+                class="chart-img"
+            />
+        </div>
+    </article>
+</section>
+
+<!-- Upcoming Deadlines & Priority Task Queue -->
+<section class="dashboard-grid-2">
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Upcoming Deadlines</h3>
+                <p>Pending tasks due within 7 days or overdue</p>
+            </div>
+            <span class="badge badge-blue">{{ summary.upcoming_count }} Due Soon</span>
+        </div>
+
+        {% if summary.upcoming_deadlines %}
+            <ul class="deadline-list">
+                {% for item in summary.upcoming_deadlines %}
+                    <li class="deadline-item">
+                        <div class="deadline-info">
+                            <span class="deadline-title">#{{ item.task_id }} {{ item.title }}</span>
+                            <div class="deadline-meta">
+                                <span class="badge badge-category-{{ item.category|lower }}">{{ item.category }}</span>
+                                <span class="badge badge-priority-{{ item.priority|lower }}">{{ item.priority }}</span>
+                                <span class="muted-date">Due {{ item.due_date }}</span>
+                            </div>
+                        </div>
+                        <span class="urgency-pill urgency-{{ item.urgency_class }}">{{ item.due_badge }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state-box">
+                <p>No deadlines due within the next 7 days. Great job staying ahead!</p>
+                <button type="button" class="btn btn-secondary btn-sm" data-open-modal="addTaskModal">
+                    Schedule a Task
+                </button>
+            </div>
+        {% endif %}
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Focus Queue</h3>
+                <p>Quickly mark tasks completed right from the dashboard</p>
+            </div>
+            <a href="{{ url_for('tasks_page') }}" class="text-link">View All &rarr;</a>
+        </div>
+
+        {% if recent_tasks %}
+            <ul class="focus-list">
+                {% for task in recent_tasks %}
+                    <li class="focus-item {% if task.status == 'Completed' %}is-completed{% endif %}">
+                        <form action="{{ url_for('toggle_task_route', raw_task_id=task.task_id) }}" method="POST" class="inline-form">
+                            <input type="hidden" name="next" value="/" />
+                            <button
+                                type="submit"
+                                class="check-toggle {% if task.status == 'Completed' %}checked{% endif %}"
+                                title="Toggle completion status"
+                                aria-label="Toggle task {{ task.title }}"
+                            >
+                                {% if task.status == 'Completed' %}&#10003;{% endif %}
+                            </button>
+                        </form>
+                        <div class="focus-info">
+                            <span class="focus-title">{{ task.title }}</span>
+                            <span class="focus-meta">
+                                {{ task.category }} &bull; {{ task.priority }} Priority &bull; Due {{ task.due_date }}
+                            </span>
+                        </div>
+                        <span class="badge badge-status-{{ task.status|lower }}">{{ task.status }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state-box">
+                <p>Your task list is currently empty.</p>
+                <button type="button" class="btn btn-primary btn-sm" data-open-modal="addTaskModal">
+                    + Add Your First Task
+                </button>
+            </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
